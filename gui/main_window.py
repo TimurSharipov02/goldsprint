@@ -10,6 +10,9 @@ from core.tournament import Tournament
 from core.state_manager import StateManager
 from core.sensor_manager import get_sensor_manager
 from config import GUI_CONFIG
+from gui.styles import setup_styles
+from gui.components.status_bar import StatusBar
+from gui.components.top_bar import TopBar
 
 logger = logging.getLogger(__name__)
 
@@ -17,49 +20,29 @@ logger = logging.getLogger(__name__)
 class MainWindow:
     """Главное окно приложения."""
     
-    def __init__(self, root: tk.Tk):
+    def __init__(self, root: tk.Tk, services: dict): 
         self.root = root
+        self.services = services  
+        
+        # Инициализация компонентов
+        self.tournament = services['tournament']
+        self.state_manager = services['state_manager']
+        self.sensor_manager = services['sensor_manager']
+
         self.root.title(GUI_CONFIG["window_title"])
         self.root.geometry(GUI_CONFIG["window_size"])
         
-        # Инициализация компонентов
-        self.tournament = Tournament()
-        self.state_manager = StateManager()
-        self.sensor_manager = get_sensor_manager()
-        
         # Стили
-        self.setup_styles()
+        self.style = setup_styles()
         
         # Создание интерфейса
         self.create_widgets()
-        
-        # Загрузка последнего сохранения (если есть)
-        self.auto_load_last_save()
         
         # Обновление статуса датчиков
         self.update_sensor_status()
         
         logger.info("Главное окно инициализировано")
-    
-    def setup_styles(self):
-        """Настройка стилей Tkinter."""
-        style = ttk.Style()
-        
-        # Используем тему 'clam' если доступна
-        available_themes = style.theme_names()
-        if GUI_CONFIG["theme"] in available_themes:
-            style.theme_use(GUI_CONFIG["theme"])
-        
-        # Кастомные стили
-        style.configure("Title.TLabel", font=("Arial", 16, "bold"))
-        style.configure("Header.TLabel", font=("Arial", 12, "bold"))
-        style.configure("Warning.TLabel", foreground="red")
-        style.configure("Success.TLabel", foreground="green")
-        
-        style.configure("RaceTimer.TLabel", font=("Courier", 24, "bold"))
-        style.configure("RaceDistance.TLabel", font=("Courier", 18))
-        style.configure("RaceSpeed.TLabel", font=("Courier", 14))
-    
+
     def create_widgets(self):
         """Создание виджетов интерфейса."""
         # Главный контейнер
@@ -80,54 +63,19 @@ class MainWindow:
         
         # Статусбар
         self.create_status_bar(main_container)
-    
+
     def create_top_bar(self, parent):
-        """Создание верхней панели с кнопками управления."""
-        top_frame = ttk.Frame(parent)
-        top_frame.grid(row=0, column=0, sticky=(tk.W, tk.E), pady=(0, 10))
-        
-        # Заголовок
-        title_label = ttk.Label(
-            top_frame, 
-            text="🏁 Gold Sprint Race Manager", 
-            style="Title.TLabel"
-        )
-        title_label.pack(side=tk.LEFT, padx=(0, 20))
-        
-        # Кнопки управления
-        button_frame = ttk.Frame(top_frame)
-        button_frame.pack(side=tk.RIGHT)
-        
-        ttk.Button(
-            button_frame, 
-            text="Сохранить турнир",
-            command=self.save_tournament
-        ).pack(side=tk.LEFT, padx=2)
-        
-        ttk.Button(
-            button_frame, 
-            text="Загрузить турнир",
-            command=self.load_tournament
-        ).pack(side=tk.LEFT, padx=2)
-        
-        ttk.Button(
-            button_frame, 
-            text="Сбросить турнир",
-            command=self.reset_tournament
-        ).pack(side=tk.LEFT, padx=2)
-        
-        ttk.Button(
-            button_frame, 
-            text="Тестовый заезд",
-            command=self.open_test_race
-        ).pack(side=tk.LEFT, padx=2)
-        
-        ttk.Button(
-            button_frame, 
-            text="Выход",
-            command=self.root.quit
-        ).pack(side=tk.LEFT, padx=2)
-    
+        """Создание верхней панели."""
+        self.top_bar = TopBar(
+          parent,
+          on_save=self.save_tournament,
+          on_load=self.load_tournament,
+          on_reset=self.reset_tournament,
+          on_test_race=self.open_test_race,
+          on_quit=self.root.quit
+     )
+        self.top_bar.frame.grid(row=0, column=0, sticky=(tk.W, tk.E), pady=(0, 10))
+      
     def create_notebook(self, parent):
         """Создание панели с вкладками."""
         self.notebook = ttk.Notebook(parent)
@@ -167,39 +115,7 @@ class MainWindow:
         # Привязка события смены вкладки
         self.notebook.bind("<<NotebookTabChanged>>", self.on_tab_changed)
 
-    def create_status_bar(self, parent):
-        """Создание статусбара."""
-        status_frame = ttk.Frame(parent, relief=tk.SUNKEN)
-        status_frame.grid(row=2, column=0, sticky=(tk.W, tk.E))
-        
-        # Статус турнира
-        self.tournament_status_label = ttk.Label(
-            status_frame, 
-            text="Турнир: Регистрация"
-        )
-        self.tournament_status_label.pack(side=tk.LEFT, padx=5)
-        
-        # Статус датчиков
-        self.sensor_status_label = ttk.Label(
-            status_frame,
-            text="Датчики: Проверяем..."
-        )
-        self.sensor_status_label.pack(side=tk.LEFT, padx=5)
-        
-        # Количество участников
-        self.participants_label = ttk.Label(
-            status_frame,
-            text="Участников: 0"
-        )
-        self.participants_label.pack(side=tk.LEFT, padx=5)
-        
-        # Информация о сохранении
-        self.save_status_label = ttk.Label(
-            status_frame,
-            text=""
-        )
-        self.save_status_label.pack(side=tk.RIGHT, padx=5)
-    
+   
     def on_tab_changed(self, event):
         """Обработчик смены вкладки."""
         selected_tab = self.notebook.index(self.notebook.select())
@@ -219,37 +135,23 @@ class MainWindow:
         
         self.update_status_bar()
     
-    def update_status_bar(self):
-        """Обновление статусбара."""
-        # Статус турнира
-        stage = self.tournament.state.current_stage.value
-        stage_display = {
-            "registration": "Регистрация",
-            "qualifying": "Отборочный этап",
-            "playoff": "Плей-офф",
-            "finished": "Завершен"
-        }
-        self.tournament_status_label.config(
-            text=f"Турнир: {stage_display.get(stage, stage)}"
+    def create_status_bar(self, parent):
+        """Создание статусбара."""
+        self.status_bar = StatusBar(
+            parent, 
+            self.tournament, 
+            self.sensor_manager
         )
-        
-        # Количество участников
-        count = len(self.tournament.state.participants)
-        self.participants_label.config(text=f"Участников: {count}")
-        
-        # Статус датчиков
-        sensor_summary = self.sensor_manager.get_sensor_status_summary()
-        connected_count = sum(1 for s in sensor_summary.values() if s["connected"])
-        total_count = len(sensor_summary)
-        
-        sensor_text = f"Датчики: {connected_count}/{total_count}"
-        if connected_count == total_count:
-            self.sensor_status_label.config(style="Success.TLabel", text=sensor_text + " ✓")
-        elif connected_count == 0:
-            self.sensor_status_label.config(style="Warning.TLabel", text=sensor_text + " ✗")
+        # Размещаем с помощью grid
+        self.status_bar.frame.grid(row=2, column=0, sticky=(tk.W, tk.E))
+
+    def update_status_bar(self):
+        """Обновление статусбара через компонент StatusBar."""
+        if hasattr(self, 'status_bar'):
+            self.status_bar.update()
         else:
-            self.sensor_status_label.config(text=sensor_text)
-    
+            logger.warning("StatusBar не инициализирован")
+
     def update_sensor_status(self):
         """Периодическое обновление статуса датчиков."""
         self.update_status_bar()
@@ -271,7 +173,8 @@ class MainWindow:
                 success = self.state_manager.save_tournament(self.tournament.state, filename)
                 if success:
                     messagebox.showinfo("Успех", "Турнир успешно сохранен!")
-                    self.save_status_label.config(
+                    # Теперь обращаемся к save_status_label через status_bar
+                    self.status_bar.save_status_label.config(
                         text=f"Сохранено: {self.tournament.state.last_modified}"
                     )
                 else:
@@ -280,7 +183,7 @@ class MainWindow:
         except Exception as e:
             logger.error(f"Ошибка при сохранении: {e}")
             messagebox.showerror("Ошибка", f"Ошибка при сохранении: {e}")
-    
+
     def load_tournament(self):
         """Загрузка турнира."""
         try:

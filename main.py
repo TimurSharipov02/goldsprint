@@ -1,6 +1,4 @@
-"""
-Точка входа в приложение Gold Sprint.
-"""
+"""Точка входа в приложение Gold Sprint."""
 import logging
 import sys
 from pathlib import Path
@@ -17,6 +15,55 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
+def create_services():
+    """
+    Создает и настраивает все сервисы приложения.
+    Этот код ВЫНЕСЕН из MainWindow для разделения ответственности.
+    """
+    try:
+        logger.info("Создание сервисов приложения...")
+        
+        # 1. Менеджер состояния (сохранение/загрузка)
+        from core.state_manager import StateManager
+        state_manager = StateManager()
+        logger.info("StateManager создан")
+        
+        # 2. Пытаемся загрузить сохраненное состояние
+        saved_state = None
+        save_files = state_manager.get_save_files()
+        if save_files:
+            latest_file = save_files[0]
+            saved_state = state_manager.load_tournament(latest_file.name)
+            if saved_state:
+                logger.info(f"Загружено сохраненное состояние из {latest_file}")
+        
+        # 3. Турнир (с загруженным или новым состоянием)
+        from core.tournament import Tournament
+        tournament = Tournament(state=saved_state)
+        logger.info("Tournament создан")
+        
+        # 4. Менеджер датчиков
+        from core.sensor_manager import get_sensor_manager
+        sensor_manager = get_sensor_manager()
+        logger.info("SensorManager создан")
+        
+        # 5. Возвращаем словарь сервисов
+        services = {
+            'tournament': tournament,
+            'state_manager': state_manager,
+            'sensor_manager': sensor_manager,
+        }
+        
+        logger.info("Все сервисы успешно созданы")
+        return services
+        
+    except ImportError as e:
+        logger.error(f"Ошибка импорта модулей: {e}")
+        raise
+    except Exception as e:
+        logger.error(f"Ошибка создания сервисов: {e}")
+        raise
+
 def main():
     """Основная функция приложения."""
     try:
@@ -24,23 +71,25 @@ def main():
         logger.info("Запуск Gold Sprint Race Manager")
         logger.info("=" * 50)
         
-        # Проверяем зависимости
+        # Проверяем зависимости GUI
         try:
             import tkinter as tk
-            from core.tournament import Tournament
-            from core.state_manager import StateManager
-            logger.info("Все зависимости загружены успешно")
+            logger.info("GUI зависимости загружены успешно")
         except ImportError as e:
-            logger.error(f"Ошибка импорта: {e}")
-            logger.error("Установите необходимые зависимости: pip install bleak")
+            logger.error(f"Ошибка импорта tkinter: {e}")
+            logger.error("Установите tkinter: sudo apt-get install python3-tk (Linux) или переустановите Python с tkinter (Windows)")
             input("Нажмите Enter для выхода...")
             return
         
-        # Запуск GUI
+        # КЛЮЧЕВОЕ ИЗМЕНЕНИЕ: создаем сервисы ЗДЕСЬ, а не в MainWindow
+        services = create_services()
+        
+        # Запуск GUI с передачей готовых сервисов
         from gui.main_window import MainWindow
         
         root = tk.Tk()
-        app = MainWindow(root)
+        # ПЕРЕДАЕМ services в MainWindow вместо создания внутри
+        app = MainWindow(root, services=services)
         root.mainloop()
         
         logger.info("Приложение завершено")
@@ -51,3 +100,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    
