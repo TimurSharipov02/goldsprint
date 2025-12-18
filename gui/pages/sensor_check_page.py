@@ -32,7 +32,7 @@ class SensorCheckPage:
         # Заголовок
         header = ttk.Label(
             main_frame, 
-            text="Проверка и настройка датчиков Magene S3+", 
+            text="Проверка и настройка датчиков", 
             font=("Arial", 14, "bold")
         )
         header.pack(pady=(0, 20))
@@ -74,23 +74,7 @@ class SensorCheckPage:
             text="Обновить",
             command=self.refresh
         ).pack(side=tk.RIGHT, padx=5)
-        
-        # Информационная панель
-        info_frame = ttk.LabelFrame(main_frame, text="Информация", padding="10")
-        info_frame.pack(fill=tk.X, pady=(20, 0))
-        
-        info_text = (
-            "Инструкция:\n"
-            "1. Убедитесь, что датчики Magene S3+ включены и находятся в зоне действия Bluetooth\n"
-            "2. Нажмите 'Подключить все датчики'\n"
-            "3. Проверьте, что статус 'Подключен' и отображается скорость\n"
-            "4. Покрутите колесо велосипеда для проверки работы датчика\n"
-            "5. Скорость автоматически сбрасывается до 0 через 1.5 секунды без движения"
-        )
-        
-        info_label = ttk.Label(info_frame, text=info_text, justify=tk.LEFT)
-        info_label.pack(anchor=tk.W)
-    
+          
     def create_sensor_widgets(self, parent_frame, sensor_id):
         """Создание виджетов для одного датчика."""
         # Статус подключения
