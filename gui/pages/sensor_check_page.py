@@ -194,13 +194,8 @@ class SensorCheckPage:
         results = self.sensor_manager.connect_all_sensors()
         
         connected = sum(1 for v in results.values() if v)
-        total = len(results)
         
-        if connected == total:
-            messagebox.showinfo("Успех", f"Все датчики ({connected}/{total}) подключены")
-        elif connected > 0:
-            messagebox.showinfo("Частично", f"Подключено {connected}/{total} датчиков")
-        else:
+        if connected == 0:
             messagebox.showerror("Ошибка", "Не удалось подключить ни одного датчика")
         
         self.refresh()

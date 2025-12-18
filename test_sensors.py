@@ -240,16 +240,7 @@ class SensorTester:
                     metadata = device.metadata
                     if 'rssi' in metadata:
                         print(f"  RSSI: {metadata['rssi']} dBm")
-                
-                # Проверяем, похоже ли на Magene S3+
-                device_name = device.name or ""
-                if "Magene" in device_name or "S3+" in device_name:
-                    print("  ✓ Похоже на датчик Magene S3+")
-                elif mac_looks_like_sensor(device.address):
-                    print("  ✓ MAC-адрес похож на датчик Magene")
-                
-                print("-" * 40)
-            
+                            
             return devices
             
         except Exception as e:

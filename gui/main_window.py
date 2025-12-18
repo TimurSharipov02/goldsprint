@@ -13,6 +13,7 @@ from config import GUI_CONFIG
 from gui.styles import setup_styles
 from gui.components.status_bar import StatusBar
 from gui.components.top_bar import TopBar
+from gui.pages.qualifying import QualifyingPage
 
 logger = logging.getLogger(__name__)
 
@@ -82,15 +83,19 @@ class MainWindow:
         self.notebook.grid(row=1, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), pady=(0, 10))
         
         # Создаем вкладки
-        from gui.pages.registration_page import RegistrationPage
+        from gui.pages.registration.registration_page import RegistrationPage
         from gui.pages.sensor_check_page import SensorCheckPage
-        from gui.pages.qualifying_page import QualifyingPage
+        from gui.pages.qualifying.qualifying_page import QualifyingPage
         from gui.pages.playoff_page import PlayoffPage
         
         # Вкладка регистрации
         self.registration_frame = ttk.Frame(self.notebook)
         self.notebook.add(self.registration_frame, text="Регистрация")
-        self.registration_page = RegistrationPage(self.registration_frame, self.tournament)
+        self.registration_page = RegistrationPage(
+            self.registration_frame, 
+            self.tournament,
+            on_qualifying_started=lambda: self.switch_to_tab("Отборочный этап")  # Callback
+        )
         
         # Вкладка проверки датчиков
         self.sensor_frame = ttk.Frame(self.notebook)
@@ -114,8 +119,7 @@ class MainWindow:
         
         # Привязка события смены вкладки
         self.notebook.bind("<<NotebookTabChanged>>", self.on_tab_changed)
-
-   
+    
     def on_tab_changed(self, event):
         """Обработчик смены вкладки."""
         selected_tab = self.notebook.index(self.notebook.select())
@@ -270,3 +274,23 @@ class MainWindow:
         """Запуск главного цикла."""
         logger.info("Запуск главного цикла приложения")
         self.root.mainloop()
+
+    def switch_to_tab(self, tab_name: str):
+        """Переключиться на указанную вкладку."""
+        tab_names = ["Регистрация", "Проверка датчиков", "Отборочный этап", "Плей-офф"]
+        
+        try:
+            if tab_name in tab_names:
+                index = tab_names.index(tab_name)
+                self.notebook.select(index)
+                logger.info(f"Переключились на вкладку: {tab_name}")
+                
+                # Обновляем данные на новой вкладке
+                self.on_tab_changed(None)
+                return True
+            else:
+                logger.warning(f"Вкладка '{tab_name}' не найдена")
+                return False
+        except Exception as e:
+            logger.error(f"Ошибка при переключении вкладки: {e}")
+            return False

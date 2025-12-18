@@ -1,0 +1,124 @@
+{
+  "participants": [
+    {
+      "id": "1",
+      "name": "шайтан кызы"
+    },
+    {
+      "id": "2",
+      "name": "Итальянец"
+    },
+    {
+      "id": "3",
+      "name": "Юля Шарипова"
+    },
+    {
+      "id": "4",
+      "name": "Артур повар"
+    },
+    {
+      "id": "5",
+      "name": "Илья Челябинск"
+    },
+    {
+      "id": "6",
+      "name": "Рифат"
+    },
+    {
+      "id": "7",
+      "name": "Каркас"
+    },
+    {
+      "id": "8",
+      "name": "Метла"
+    },
+    {
+      "id": "9",
+      "name": "Axl"
+    },
+    {
+      "id": "10",
+      "name": "Филипп"
+    },
+    {
+      "id": "11",
+      "name": "trickster"
+    },
+    {
+      "id": "12",
+      "name": "Дрон"
+    },
+    {
+      "id": "13",
+      "name": "Святослав"
+    },
+    {
+      "id": "14",
+      "name": "Инвалид"
+    },
+    {
+      "id": "15",
+      "name": "Айдар 123"
+    },
+    {
+      "id": "16",
+      "name": "пальма ака кефир"
+    },
+    {
+      "id": "17",
+      "name": "стрит нейм"
+    },
+    {
+      "id": "18",
+      "name": "дишик"
+    },
+    {
+      "id": "19",
+      "name": "Артемий"
+    },
+    {
+      "id": "20",
+      "name": "тимур"
+    }
+  ],
+  "qualifying_results": [
+    {
+      "participant_id": "12",
+      "distance_m": 168.00000000000006,
+      "race_time": "2025-12-18T22:57:19.209195"
+    },
+    {
+      "participant_id": "16",
+      "distance_m": 33.60000000000002,
+      "race_time": "2025-12-18T22:57:19.209246"
+    },
+    {
+      "participant_id": "14",
+      "distance_m": 52.5,
+      "race_time": "2025-12-18T22:58:13.909108"
+    },
+    {
+      "participant_id": "18",
+      "distance_m": 56.69999999999982,
+      "race_time": "2025-12-18T22:58:13.909148"
+    },
+    {
+      "participant_id": "19",
+      "distance_m": 25.200000000000273,
+      "race_time": "2025-12-18T23:01:24.816455"
+    }
+  ],
+  "bracket": {
+    "round_of_16": [],
+    "quarterfinals": [],
+    "semifinals": [],
+    "final": null
+  },
+  "current_stage": "qualifying",
+  "settings": {
+    "race_duration_sec": 40,
+    "default_wheel_circumference_m": 2.1
+  },
+  "created_at": "2025-12-18T22:55:41.822513",
+  "last_modified": "2025-12-19T00:02:30.572851"
+}
