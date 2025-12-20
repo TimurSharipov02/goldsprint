@@ -185,7 +185,7 @@ class QualifyingUI:
     
     def create_race_display(self):
         """Создание виджета заезда."""
-        self.race_display = RaceDisplay(self.main_frame, race_duration_sec=40)
+        self.race_display = RaceDisplay(self.main_frame, race_duration_sec=20)
         self.race_display.pack(fill=tk.BOTH, expand=True, pady=(0, 10))
         self.race_display.set_race_finished_callback(self.controller.on_race_finished)
     

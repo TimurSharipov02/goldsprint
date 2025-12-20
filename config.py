@@ -20,7 +20,7 @@ SENSORS_CONFIG = {
 
 # Настройки заезда
 RACE_CONFIG = {
-    "default_duration_sec": 40,
+    "default_duration_sec": 20,
     "countdown_sec": 3,
     "min_participants": 2,
     "max_participants": 32,

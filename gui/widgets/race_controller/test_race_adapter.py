@@ -59,7 +59,7 @@ class TestRaceController(BaseRaceController):
         sensor2_name = self.get_sensor2_name() if self.get_sensor2_name else ""
         rider1_name = self.get_rider1_name() if self.get_rider1_name else "Тест 1"
         rider2_name = self.get_rider2_name() if self.get_rider2_name else "Тест 2"
-        duration = self.get_duration() if self.get_duration else 40
+        duration = self.get_duration() if self.get_duration else 20
         
         # Находим датчики
         sensors = self.sensor_manager.get_all_sensors()

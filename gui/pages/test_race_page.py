@@ -15,25 +15,24 @@ logger = logging.getLogger(__name__)
 class TestRaceWindow:
     """Окно тестового заезда."""
     
-    def __init__(self, parent, sensor_manager, tournament):
-        self.parent = parent
-        self.sensor_manager = sensor_manager
-        self.tournament = tournament
+    def __init__(self, parent, sensor_manager, tournament,main_window=None):
+            self.parent = parent
+            self.sensor_manager = sensor_manager
+            self.tournament = tournament
+            self.main_window = main_window
+            
+            self.parent.title("Тестовый заезд")
+            self.parent.geometry("1000x700")
+            
+            # Сначала создаем виджет заезда
+            self.race_display = None  # Будет создан в create_widgets
+            self.race_controller = None  # Будет создан после race_display
+            
+            self.create_widgets()
+            self.refresh()
         
-        self.parent.title("Тестовый заезд")
-        self.parent.geometry("1000x700")
+            logger.info("Окно тестового заезда открыто")
 
-        self.race_controller = TestRaceController(
-            sensor_manager=self.sensor_manager,
-            race_display=self.race_display,
-            parent_window=self.parent
-        )  
-        
-        self.create_widgets()
-        self.refresh()
-        
-        logger.info("Окно тестового заезда открыто")
-    
     def create_widgets(self):
         """Создание виджетов окна."""
         # Основной контейнер
@@ -43,8 +42,6 @@ class TestRaceWindow:
         # Верхняя панель - настройки
         settings_frame = ttk.LabelFrame(main_frame, text="Настройки тестового заезда", padding="10")
         settings_frame.pack(fill=tk.X, pady=(0, 10))
-
-        self.race_controller.create_control_panel(settings_frame)
         
         # Выбор датчиков
         sensor_frame = ttk.Frame(settings_frame)
@@ -86,24 +83,67 @@ class TestRaceWindow:
             validatecommand=(self.parent.register(self._validate_number), '%P')
         )
         self.duration_spinbox.pack(side=tk.LEFT, padx=(5, 5))
-        self.duration_spinbox.set("40")
+        self.duration_spinbox.set("20")
         ttk.Label(duration_frame, text="сек").pack(side=tk.LEFT)
         
-        # ttk.Button(
-        #     button_frame,
-        #     text="Закрыть",
-        #     command=self.parent.destroy,
-        #     width=15
-        # ).pack(side=tk.RIGHT)
-
-        self.race_controller.create_control_panel(settings_frame)
+        # Виджет заезда (создаем ДО контроллера)
+        self.race_display = RaceDisplay(main_frame, race_duration_sec=20)
+        self.race_display.pack(fill=tk.BOTH, expand=True, pady=(0, 10))
+        
+        # Теперь создаем контроллер (ПОСЛЕ создания race_display)
+        self.race_controller = TestRaceController(
+            sensor_manager=self.sensor_manager,
+            race_display=self.race_display,
+            parent_window=self.parent,
+            get_sensor1_name=lambda: self.sensor1_combo.get(),
+            get_sensor2_name=lambda: self.sensor2_combo.get(),
+            get_rider1_name=lambda: self.rider1_entry.get().strip() or "Тест 1",
+            get_rider2_name=lambda: self.rider2_entry.get().strip() or "Тест 2",
+            get_duration=lambda: int(self.duration_spinbox.get()) if self.duration_spinbox.get() else 20
+        )
+        
+        # Создаем панель управления через контроллер
+        self.race_controller.create_control_panel(settings_frame, include_reset=True)
+        
+        # Настраиваем колбэки
         self.race_controller.on_race_finished_callback = self.on_controller_race_finished
         
-        # Виджет заезда
-        self.race_display = RaceDisplay(main_frame, race_duration_sec=40)
-        self.race_display.pack(fill=tk.BOTH, expand=True, pady=(0, 10))
-        self.race_display.set_race_finished_callback(self.on_race_finished)
-    
+        # Привязываем callback завершения заезда
+        self.race_display.set_race_finished_callback(self.race_controller.on_race_finished)
+        
+        # ПОДКЛЮЧАЕМ К ЗРИТЕЛЬСКОМУ ОКНУ
+        self.connect_to_audience_window()
+        
+    def connect_to_audience_window(self):
+        """Подключение к зрительскому окну."""
+        def find_main_window(widget):
+            parent = widget.master
+            while parent:
+                if hasattr(parent, 'on_race_data_updated'):
+                    logger.info(f"✅ TEST WINDOW: Найден main_window: {parent}")
+                    return parent
+                parent = parent.master
+            return None
+        
+        main_win = find_main_window(self.parent)
+        
+        if main_win:
+            logger.info(f"✅ TEST WINDOW: main_window найден, устанавливаю колбэки")
+            
+            # Проверяем, есть ли методы
+            logger.info(f"✅ TEST WINDOW: hasattr on_race_started: {hasattr(main_win, 'on_race_started')}")
+            logger.info(f"✅ TEST WINDOW: hasattr on_race_data_updated: {hasattr(main_win, 'on_race_data_updated')}")
+            logger.info(f"✅ TEST WINDOW: hasattr on_race_finished: {hasattr(main_win, 'on_race_finished')}")
+            
+            # Устанавливаем колбэки
+            self.race_controller.on_race_started_callback = main_win.on_race_started
+            self.race_controller.on_data_updated_callback = main_win.on_race_data_updated
+            self.race_controller.on_race_finished_callback = main_win.on_race_finished
+            
+            logger.info("✅ TEST WINDOW: Колбэки установлены")
+        else:
+            logger.warning("❌ TEST WINDOW: main_window не найден")
+
     def _validate_number(self, value):
         """Валидация числового значения."""
         if value == "":

@@ -73,7 +73,7 @@ class PlayoffPage:
         self.sensor2_combo.pack(side=tk.LEFT, padx=(5, 0))
         
         # Виджет заезда
-        self.race_display = RaceDisplay(right_frame, race_duration_sec=40)
+        self.race_display = RaceDisplay(right_frame, race_duration_sec=20)
         self.race_display.pack(fill=tk.BOTH, expand=True, pady=(0, 10))
         
         # Кнопки управления

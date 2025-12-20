@@ -115,7 +115,7 @@ class TournamentState:
     bracket: TournamentBracket = field(default_factory=TournamentBracket)
     current_stage: RaceStage = RaceStage.REGISTRATION
     settings: Dict = field(default_factory=lambda: {
-        'race_duration_sec': 40,
+        'race_duration_sec': 20,
         'default_wheel_circumference_m': 2.1
     })
     created_at: str = field(default_factory=lambda: datetime.now().isoformat())
