@@ -4,7 +4,7 @@
 import logging
 from typing import List, Optional, Tuple, Dict
 import random
-from .models import (
+from ..models import (
     TournamentState, Participant, QualifyingResult, 
     RacePair, TournamentBracket, RaceStage
 )

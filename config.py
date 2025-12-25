@@ -22,30 +22,14 @@ SENSORS_CONFIG = {
 RACE_CONFIG = {
     "default_duration_sec": 20,
     "countdown_sec": 3,
-    "min_participants": 2,
-    "max_participants": 32,
-    "max_connection_attempts": 3,
-    "connection_timeout_sec": 10
 }
 
 # Настройки GUI
-GUI_CONFIG = {
-    "window_title": "Gold Sprint Race Manager",
-    "window_size": "1200x800",
-    "theme": "clam",
-    "update_interval_ms": 100
-}
+
 
 # Настройки Bluetooth
 BLUETOOTH_CONFIG = {
     "scan_timeout_sec": 5,
     "connection_timeout_sec": 10,
     "retry_attempts": 3
-}
-
-# Настройки логирования
-LOG_CONFIG = {
-    "level": "INFO",
-    "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    "date_format": "%Y-%m-%d %H:%M:%S"
 }

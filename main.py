@@ -38,7 +38,7 @@ def create_services():
                 logger.info(f"Загружено сохраненное состояние из {latest_file}")
         
         # 3. Турнир (с загруженным или новым состоянием)
-        from core.tournament import Tournament
+        from core.tournament.tournament import Tournament
         tournament = Tournament(state=saved_state)
         logger.info("Tournament создан")
         
@@ -73,24 +73,32 @@ def main():
         
         # Проверяем зависимости GUI
         try:
-            import tkinter as tk
-            logger.info("GUI зависимости загружены успешно")
+            import customtkinter as ctk
+            logger.info("CustomTkinter загружен успешно")
         except ImportError as e:
-            logger.error(f"Ошибка импорта tkinter: {e}")
-            logger.error("Установите tkinter: sudo apt-get install python3-tk (Linux) или переустановите Python с tkinter (Windows)")
+            logger.error(f"Ошибка импорта customtkinter: {e}")
+            logger.error("Установите customtkinter: pip install customtkinter")
             input("Нажмите Enter для выхода...")
             return
         
-        # КЛЮЧЕВОЕ ИЗМЕНЕНИЕ: создаем сервисы ЗДЕСЬ, а не в MainWindow
+        # Создаем сервисы
         services = create_services()
         
         # Запуск GUI с передачей готовых сервисов
-        from gui.main_window import MainWindow
+        from gui.app import GoldSprintApp
         
-        root = tk.Tk()
-        # ПЕРЕДАЕМ services в MainWindow вместо создания внутри
-        app = MainWindow(root, services=services)
-        root.mainloop()
+        # Настройка темы CustomTkinter
+        ctk.set_appearance_mode("dark")
+        ctk.set_default_color_theme("dark-blue")
+        
+        # Создаем приложение с ВСЕМИ сервисами
+        app = GoldSprintApp(
+            sensor_manager=services['sensor_manager'],
+            tournament=services['tournament'],
+            state_manager=services['state_manager']
+        )
+        
+        app.mainloop()
         
         logger.info("Приложение завершено")
         
@@ -100,4 +108,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
